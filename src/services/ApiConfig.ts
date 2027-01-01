@@ -33,7 +33,12 @@ apiClient.interceptors.request.use(config => {
       String(config.headers['Content-Type']).includes('multipart/form-data')
     )
   ) {
-    config.timeout = 5000 // Таймаут 5 секунд для обычных запросов
+    // Регистрация и восстановление ждут транзакционное письмо; 5 секунд
+    // недостаточно для запроса к почтовому API и базе.
+    const authRequest = /^\/auth\/(register|login|forgot-password|resend-verification|verify-email|verify-reset-code|reset-password)(?:[?#]|$)/.test(
+      config.url || ''
+    )
+    config.timeout = authRequest ? 20000 : 5000
   }
   return config
 })
