@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast'
 import { useAuth } from './useAuth'
 import { useModalsStore } from '@/store/modals.store'
 import { Session } from 'inspector/promises'
+import { isDemoAccount } from '@/utils/demoAccount'
 
 export const useSessions = () => {
   const { refetch: refetchSessions } = useGetSessions()
@@ -12,6 +13,7 @@ export const useSessions = () => {
   const {
     currentSessionId,
     initializeSocket,
+    disconnectSocket,
     socket,
     isConnected,
     reconnectSocket,
@@ -23,11 +25,15 @@ export const useSessions = () => {
 
   // Инициализация WebSocket при наличии пользователя
   useEffect(() => {
+    if (isDemoAccount(user?.email)) {
+      if (socket) disconnectSocket()
+      return
+    }
     if (user && !socket) {
       console.log('Инициализация сокета для пользователя:', user.id)
       initializeSocket(user.id)
     }
-  }, [user, socket, initializeSocket])
+  }, [user, socket, initializeSocket, disconnectSocket])
 
   // Обработчики событий WebSocket
   const handleSessionTerminated = useCallback(

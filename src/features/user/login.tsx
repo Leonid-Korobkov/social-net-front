@@ -1,7 +1,9 @@
 'use client'
 import { useLogin } from '@/services/api/user.api'
 import { Alert, Button, Input, Link } from '@heroui/react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import DemoLoginPanel from './DemoLoginPanel'
+import { demoCredentials } from '@/utils/demoAccount'
 import { SubmitHandler, useForm } from 'react-hook-form'
 import { IoMdMail } from 'react-icons/io'
 import { IoEye, IoEyeOff } from 'react-icons/io5'
@@ -29,9 +31,12 @@ function Login({ setSelected }: LoginProps) {
     register,
     formState: { errors },
     handleSubmit,
+    setValue,
+    watch,
   } = useForm<IForm>({
     mode: 'onChange',
     reValidateMode: 'onChange',
+    defaultValues: { email: '', password: '' },
   })
 
   const {
@@ -71,8 +76,21 @@ function Login({ setSelected }: LoginProps) {
       className="flex flex-col gap-4 h-full"
       autoComplete="on"
     >
+      <DemoLoginPanel
+        onFill={() => {
+          setValue('email', demoCredentials.email, {
+            shouldValidate: true,
+            shouldDirty: true,
+          })
+          setValue('password', demoCredentials.password, {
+            shouldValidate: true,
+            shouldDirty: true,
+          })
+        }}
+      />
       <Input
         label="Email"
+        value={watch('email')}
         type="email"
         errorMessage={errors.email ? errors.email.message : ''}
         isInvalid={errors.email ? true : false}
@@ -88,6 +106,7 @@ function Login({ setSelected }: LoginProps) {
       />
       <Input
         label="Пароль"
+        value={watch('password')}
         type={isVisiblePass ? 'text' : 'password'}
         errorMessage={errors.password ? errors.password.message : ''}
         isInvalid={errors.password ? true : false}

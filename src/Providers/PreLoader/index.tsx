@@ -1,4 +1,5 @@
 'use client'
+import { isDemoAccount } from '@/utils/demoAccount'
 import { useSessions } from '@/hooks/useSessions'
 import { useGetCurrentUser } from '@/services/api/user.api'
 import { useUserStore } from '@/store/user.store'
@@ -56,9 +57,11 @@ function PreLoader() {
         reduceAnimation: user.reduceAnimation,
       })
       // Push-уведомления: подписка или отписка
-      if (user.enablePushNotifications) {
+      // The public demo must never create or remove push subscriptions.
+      const isDemo = isDemoAccount(user.email)
+      if (!isDemo && user.enablePushNotifications) {
         subscribeUserToPush()
-      } else {
+      } else if (!isDemo) {
         // Если выключено — отписываем
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.ready.then(async reg => {
